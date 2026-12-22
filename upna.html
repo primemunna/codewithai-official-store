@@ -1,0 +1,2001 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CWA Store — Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --success: #10b981;
+      --success-soft: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-soft: #fffbeb;
+      --sidebar-w: 244px;
+      --radius: 16px;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar (Desktop) */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 1.32rem;
+      font-weight: 800;
+      padding: 4px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand .c1 { color: #ef4444; }
+    .brand .c2 { color: #f59e0b; }
+    .brand .c3 { color: #10b981; }
+    .brand .space { width: 5px; display: inline-block; }
+    .brand .c4 { color: #2563eb; }
+    .brand .c5 { color: #8b5cf6; }
+    .brand .c6 { color: #ec4899; }
+    .brand .c7 { color: #06b6d4; }
+    .brand .c8 { color: #f97316; }
+
+    .brand-tag {
+      margin-left: auto;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .open-store-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      padding: 22px 24px 40px;
+      max-width: 1180px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeUp 0.2s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      font-size: 1.48rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .page-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Mobile Header & Bottom Nav */
+    .mobile-topbar {
+      display: none;
+    }
+
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn svg { width: 17px; height: 17px; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-edit {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    /* Dashboard Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .stat-meta {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat-card.accent-blue .stat-value { color: #2563eb; }
+    .stat-card.accent-green .stat-value { color: #059669; }
+    .stat-card.accent-red .stat-value { color: #e11d48; }
+    .stat-card.accent-amber .stat-value { color: #d97706; }
+    .stat-card.accent-purple .stat-value { color: #7c3aed; }
+
+    /* Card / Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .textarea {
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    .preview-box {
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px dashed #cbd5e1;
+      background: var(--surface-soft);
+      overflow: hidden;
+      display: none;
+    }
+
+    .preview-box.visible {
+      display: block;
+    }
+
+    .preview-box img {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Toggle Switch */
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .toggle-info strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .toggle-info span {
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .conditional-field {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .conditional-field.open {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Filter Chips */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Item Lists */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item-row {
+      display: flex;
+      gap: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      align-items: center;
+    }
+
+    .item-thumb {
+      width: 96px;
+      height: 70px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .item-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-cat { background: var(--primary-soft); color: var(--primary-dark); }
+    .badge-public { background: var(--success-soft); color: #047857; }
+    .badge-unlisted { background: var(--warning-soft); color: #b45309; }
+
+    .item-stats {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Banner Card */
+    .banner-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .banner-row img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #e2e8f0;
+    }
+
+    .banner-row-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .banner-url {
+      font-size: 0.82rem;
+      color: var(--primary-dark);
+      word-break: break-all;
+      flex: 1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-soft);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 820px) {
+      .sidebar {
+        display: none;
+      }
+
+      .mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 58px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        padding: 0 14px;
+        z-index: 40;
+      }
+
+      .mobile-topbar .brand {
+        border: none;
+        margin: 0;
+        padding: 0;
+        font-size: 1.2rem;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 72px 14px 86px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .item-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .item-thumb {
+        width: 100%;
+        height: 150px;
+      }
+
+      .item-actions {
+        width: 100%;
+      }
+
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 66px;
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border);
+        z-index: 40;
+        padding: 4px 6px;
+        gap: 4px;
+      }
+
+      .m-nav-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 12px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        cursor: pointer;
+      }
+
+      .m-nav-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .m-nav-btn.active {
+        background: var(--primary-soft);
+        color: var(--primary);
+      }
+
+      .toast {
+        bottom: 80px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%) translateY(14px);
+      }
+
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Topbar -->
+  <header class="mobile-topbar">
+    <div class="brand">
+      <span class="c1">C</span><span class="c2">W</span><span class="c3">A</span><span class="space"></span><span class="c4">S</span><span class="c5">t</span><span class="c6">o</span><span class="c7">r</span><span class="c8">e</span>
+      <span class="brand-tag" style="margin-left:8px;">Admin</span>
+    </div>
+    <a href="index.html" class="btn btn-secondary btn-sm">Store</a>
+  </header>
+
+  <div class="layout">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="c1">C</span><span class="c2">W</span><span class="c3">A</span><span class="space"></span><span class="c4">S</span><span class="c5">t</span><span class="c6">o</span><span class="c7">r</span><span class="c8">e</span>
+        <span class="brand-tag">Admin</span>
+      </div>
+
+      <nav class="side-nav">
+        <button type="button" class="nav-btn active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          Dashboard
+        </button>
+
+        <button type="button" class="nav-btn" data-page="files">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          Files
+        </button>
+
+        <button type="button" class="nav-btn" data-page="banners">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+            <circle cx="8.5" cy="10.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 19"></polyline>
+          </svg>
+          Banners
+        </button>
+
+        <button type="button" class="nav-btn" data-page="notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          Send Notification
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a href="index.html" class="open-store-link" target="_blank" rel="noopener noreferrer">
+          Open Store &#8599;
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+      <!-- DASHBOARD PAGE -->
+      <section id="page-dashboard" class="page active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-sub">Live stats from Firebase Realtime Database</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="dashAddFileBtn">+ Add File</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card accent-blue">
+            <div class="stat-label">Total Files</div>
+            <div class="stat-value" id="statTotalFiles">0</div>
+            <div class="stat-meta" id="statFilesSplit">0 Public · 0 Unlisted</div>
+          </div>
+
+          <div class="stat-card accent-green">
+            <div class="stat-label">Total Downloads</div>
+            <div class="stat-value" id="statTotalDownloads">0</div>
+            <div class="stat-meta">Direct + MediaFire</div>
+          </div>
+
+          <div class="stat-card accent-red">
+            <div class="stat-label">Likes</div>
+            <div class="stat-value" id="statTotalLikes">0</div>
+            <div class="stat-meta">Across all files</div>
+          </div>
+
+          <div class="stat-card accent-amber">
+            <div class="stat-label">Clicks</div>
+            <div class="stat-value" id="statTotalClicks">0</div>
+            <div class="stat-meta">File view opens</div>
+          </div>
+
+          <div class="stat-card accent-purple">
+            <div class="stat-label">Banners</div>
+            <div class="stat-value" id="statTotalBanners">0</div>
+            <div class="stat-meta">Active carousel items</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Recent Files</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="viewAllFilesBtn">Manage All</button>
+          </div>
+          <div class="items-list" id="recentFilesList"></div>
+        </div>
+      </section>
+
+      <!-- FILES PAGE -->
+      <section id="page-files" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Files</h1>
+            <p class="page-sub">Add, edit, delete, and manage Public or Unlisted visibility</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="openAddFileBtn">+ Add File</button>
+        </div>
+
+        <div class="panel">
+          <div class="filter-row" id="fileFilterRow">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="public">Public</button>
+            <button type="button" class="filter-pill" data-filter="unlisted">Unlisted</button>
+            <input type="text" id="adminFileSearch" class="input" placeholder="Search files..." style="max-width:260px; margin-left:auto;" />
+          </div>
+          <div class="items-list" id="adminFilesList"></div>
+        </div>
+      </section>
+
+      <!-- BANNERS PAGE -->
+      <section id="page-banners" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Banners</h1>
+            <p class="page-sub">Manage home page sliding banners and redirect links</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span id="bannerFormTitle">Add New Banner</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="cancelBannerEditBtn" style="display:none;">Cancel Edit</button>
+          </div>
+          <form id="bannerForm" class="form-grid">
+            <div class="form-group">
+              <label for="bannerImageUrl">Enter ImgBB Image URL (ibb.co / i.ibb.co)</label>
+              <input type="url" id="bannerImageUrl" class="input" placeholder="https://ibb.co/4gY0V8Pk or https://i.ibb.co/..." required />
+              <div class="preview-box" id="bannerPreviewBox">
+                <img id="bannerPreviewImg" src="" alt="Banner preview" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="bannerRedirectLink">Enter Redirect Link</label>
+              <input type="url" id="bannerRedirectLink" class="input" placeholder="https://example.com/target" required />
+            </div>
+            <div class="form-group full" style="flex-direction:row; justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary" id="bannerSubmitBtn">Add Banner</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>All Banners</span></div>
+          <div class="items-list" id="adminBannersList"></div>
+        </div>
+      </section>
+
+      <!-- SEND NOTIFICATION PAGE -->
+      <section id="page-notifications" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Send Notification</h1>
+            <p class="page-sub">New notifications make the user panel bell icon glow until viewed</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <form id="notifForm" class="form-grid">
+            <div class="form-group">
+              <label for="notifTitle">Enter Title</label>
+              <input type="text" id="notifTitle" class="input" placeholder="New PHP Script Uploaded!" required />
+            </div>
+
+            <div class="form-group">
+              <label for="notifImageUrl">ImgBB Image URL (Optional, ibb.co / i.ibb.co)</label>
+              <input type="url" id="notifImageUrl" class="input" placeholder="https://ibb.co/4gY0V8Pk or https://i.ibb.co/..." />
+            </div>
+
+            <div class="form-group full">
+              <label for="notifNotice">Enter Notice</label>
+              <textarea id="notifNotice" class="textarea" placeholder="Write the notification message..." required></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label for="notifButtonLink">Enter Button Link (Optional)</label>
+              <input type="url" id="notifButtonLink" class="input" placeholder="https://example.com/details" />
+            </div>
+
+            <div class="form-group full">
+              <div class="preview-box" id="notifPreviewBox">
+                <img id="notifPreviewImg" src="" alt="Notification image preview" />
+              </div>
+            </div>
+
+            <div class="form-group full" style="flex-direction:row; justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary" id="notifSubmitBtn">Send Notification</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Sent Notifications</span></div>
+          <div class="items-list" id="adminNotifsList"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav">
+    <button type="button" class="m-nav-btn active" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+      </svg>
+      Dashboard
+    </button>
+    <button type="button" class="m-nav-btn" data-page="files">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+      Files
+    </button>
+    <button type="button" class="m-nav-btn" data-page="banners">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+        <circle cx="8.5" cy="10.5" r="1.5"></circle>
+        <polyline points="21 15 16 10 5 19"></polyline>
+      </svg>
+      Banners
+    </button>
+    <button type="button" class="m-nav-btn" data-page="notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+      </svg>
+      Notify
+    </button>
+  </nav>
+
+  <!-- Add / Edit File Modal -->
+  <div class="modal-backdrop" id="fileModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="fileModalTitle">Add New File</h3>
+        <button type="button" class="close-btn" id="closeFileModalBtn">&times;</button>
+      </div>
+      <form id="fileForm" style="display:flex; flex-direction:column; min-height:0; flex:1;">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="fileTitle">Title</label>
+              <input type="text" id="fileTitle" class="input" placeholder="Enter file title" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="fileDescription">Description</label>
+              <textarea id="fileDescription" class="textarea" placeholder="Write file description..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="fileCategory">Select Category</label>
+              <select id="fileCategory" class="select" required>
+                <option value="html">HTML</option>
+                <option value="php">PHP</option>
+                <option value="web">Web</option>
+                <option value="sourcecode">Source Code</option>
+                <option value="prompt">Prompt</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fileVisibility">Visibility</label>
+              <select id="fileVisibility" class="select" required>
+                <option value="public">Public (Shows in user panel)</option>
+                <option value="unlisted">Unlisted (Hidden from user panel, link works)</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label for="fileImageUrl">ImgBB Image URL (ibb.co / i.ibb.co)</label>
+              <input type="url" id="fileImageUrl" class="input" placeholder="https://ibb.co/4gY0V8Pk or https://i.ibb.co/..." required />
+              <div class="preview-box" id="filePreviewBox">
+                <img id="filePreviewImg" src="" alt="File preview" />
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label for="fileDownloadLink">Download Link</label>
+              <input type="url" id="fileDownloadLink" class="input" placeholder="https://example.com/download" required />
+            </div>
+
+            <!-- MediaFire Toggle -->
+            <div class="form-group full">
+              <div class="toggle-card">
+                <div class="toggle-info">
+                  <strong>MediaFire Button</strong>
+                  <span>Turn on to show MediaFire download button</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="mediafireToggle" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="conditional-field" id="mediafireLinkWrap">
+                <label for="fileMediafireLink">Enter MediaFire Link</label>
+                <input type="url" id="fileMediafireLink" class="input" placeholder="https://www.mediafire.com/file/..." />
+              </div>
+            </div>
+
+            <!-- Demo Toggle -->
+            <div class="form-group full">
+              <div class="toggle-card">
+                <div class="toggle-info">
+                  <strong>Demo Link Button</strong>
+                  <span>Turn on to show Demo View button</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="demoToggle" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="conditional-field" id="demoLinkWrap">
+                <label for="fileDemoLink">Enter Demo Link</label>
+                <input type="url" id="fileDemoLink" class="input" placeholder="https://demo.example.com" />
+              </div>
+            </div>
+
+            <!-- Telegram Toggle -->
+            <div class="form-group full">
+              <div class="toggle-card">
+                <div class="toggle-info">
+                  <strong>Telegram Button (@jcodeslab)</strong>
+                  <span>Turn on to show open Telegram button on view page</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="telegramToggle" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelFileBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveFileBtn">Save File</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Firebase Compat SDK + Shared Config -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <script>
+    (function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyCBJ8XhzmtXpcqMiojVs-V8suGkNQXDYOM",
+        authDomain: "digital-store-2oru.firebaseapp.com",
+        databaseURL: "https://digital-store-2oru-default-rtdb.firebaseio.com",
+        projectId: "digital-store-2oru",
+        storageBucket: "digital-store-2oru.firebasestorage.app",
+        messagingSenderId: "548606304992",
+        appId: "1:548606304992:web:e90c3bee705158a4346685"
+      };
+
+      if (typeof firebase !== "undefined") {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+        window.firebaseConfig = firebaseConfig;
+        window.db = db;
+        window.CWA_DB = {
+          filesRef: () => db.ref("files"),
+          fileRef: (id) => db.ref("files/" + id),
+          bannersRef: () => db.ref("banners"),
+          bannerRef: (id) => db.ref("banners/" + id),
+          notificationsRef: () => db.ref("notifications"),
+          notificationRef: (id) => db.ref("notifications/" + id)
+        };
+      } else {
+        console.error("Firebase SDK failed to load.");
+      }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const DEFAULT_CONFIG = {
+        storeName: "CWA Store",
+        supportEmail: "smartotpapi@gmail.com",
+        telegramHandle: "@jcodeslab",
+        telegramUrl: "https://t.me/jcodeslab",
+        categories: [
+          { id: "all", label: "All" },
+          { id: "html", label: "HTML" },
+          { id: "php", label: "PHP" },
+          { id: "web", label: "Web" },
+          { id: "sourcecode", label: "Source Code" },
+          { id: "prompt", label: "Prompt" }
+        ]
+      };
+
+      const CFG = window.CWA_CONFIG || DEFAULT_CONFIG;
+
+      const DEFAULT_UTILS = {
+        escapeHtml(str) {
+          return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        },
+        sanitizeUrl(url) {
+          const raw = String(url ?? "").trim();
+          if (!raw) return "";
+          if (/^(https?:\/\/|data:image\/|mailto:|tel:)/i.test(raw)) return raw;
+          if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+/.test(raw)) return "https://" + raw;
+          return "";
+        },
+        isImgbbUrl(url) {
+          const clean = UTILS.sanitizeUrl(url);
+          if (!clean) return false;
+          try {
+            const host = new URL(clean).hostname.toLowerCase();
+            return host === "ibb.co" || host === "www.ibb.co" || host === "i.ibb.co" || host === "imgbb.com" || host === "www.imgbb.com";
+          } catch (e) {
+            return false;
+          }
+        },
+        isDirectImgbbUrl(url) {
+          const clean = UTILS.sanitizeUrl(url);
+          if (!clean) return false;
+          try {
+            const host = new URL(clean).hostname.toLowerCase();
+            return host === "i.ibb.co";
+          } catch (e) {
+            return false;
+          }
+        },
+        async resolveImgbbUrl(rawUrl) {
+          const clean = UTILS.sanitizeUrl(rawUrl);
+          if (!clean || !UTILS.isImgbbUrl(clean)) return "";
+          if (UTILS.isDirectImgbbUrl(clean)) return clean;
+
+          // Check localStorage cache first
+          const cacheKey = "cwa_ibb_cache_v1";
+          let cache = {};
+          try { cache = JSON.parse(localStorage.getItem(cacheKey) || "{}"); } catch (e) {}
+          if (cache[clean]) return cache[clean];
+
+          const extractDirect = (html) => {
+            if (!html) return "";
+            const og = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["'](https:\/\/i\.ibb\.co\/[^"']+)["']/i)
+              || html.match(/<meta[^>]+content=["'](https:\/\/i\.ibb\.co\/[^"']+)["'][^>]+property=["']og:image["']/i);
+            if (og && og[1]) return og[1];
+            const src = html.match(/<link[^>]+rel=["']image_src["'][^>]+href=["'](https:\/\/i\.ibb\.co\/[^"']+)["']/i);
+            if (src && src[1]) return src[1];
+            const any = html.match(/https:\/\/i\.ibb\.co\/[a-zA-Z0-9_-]+\/[^"'\s<>\\]+\.(?:png|jpe?g|webp|gif|avif|bmp)/i);
+            return any ? any[0] : "";
+          };
+
+          const proxies = [
+            "https://api.allorigins.win/raw?url=" + encodeURIComponent(clean),
+            "https://corsproxy.io/?url=" + encodeURIComponent(clean)
+          ];
+
+          for (const proxyUrl of proxies) {
+            try {
+              const ctrl = new AbortController();
+              const timer = setTimeout(() => ctrl.abort(), 7500);
+              const res = await fetch(proxyUrl, { signal: ctrl.signal });
+              clearTimeout(timer);
+              if (!res.ok) continue;
+              const html = await res.text();
+              const direct = extractDirect(html);
+              if (direct) {
+                cache[clean] = direct;
+                try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch (e) {}
+                return direct;
+              }
+            } catch (e) {
+              // Try next proxy
+            }
+          }
+          return "";
+        },
+        normalizeImageUrl(url) {
+          const clean = UTILS.sanitizeUrl(url);
+          if (!clean) return "";
+          if (!UTILS.isImgbbUrl(clean)) return "";
+          return clean;
+        },
+        categoryLabel(catId) {
+          const key = String(catId ?? "").toLowerCase();
+          const found = CFG.categories.find((c) => c.id === key);
+          return found ? found.label : (catId || "General");
+        },
+        formatNumber(num) {
+          const n = Number(num) || 0;
+          if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+          if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+          return String(n);
+        },
+        timeAgo(timestamp) {
+          const ts = Number(timestamp) || 0;
+          if (!ts) return "Just now";
+          const diff = Math.max(0, Date.now() - ts);
+          const sec = Math.floor(diff / 1000);
+          if (sec < 60) return "Just now";
+          const min = Math.floor(sec / 60);
+          if (min < 60) return min + "m ago";
+          const hr = Math.floor(min / 60);
+          if (hr < 24) return hr + "h ago";
+          const day = Math.floor(hr / 24);
+          if (day < 30) return day + "d ago";
+          return new Date(ts).toLocaleDateString();
+        },
+        buildFileShareUrl(fileId) {
+          try {
+            const url = new URL(window.location.href);
+            if (/\/admin(\.html)?$/i.test(url.pathname)) {
+              url.pathname = url.pathname.replace(/\/admin(\.html)?$/i, "/index.html");
+            }
+            url.search = "?file=" + encodeURIComponent(fileId);
+            url.hash = "";
+            return url.toString();
+          } catch (e) {
+            return "index.html?file=" + encodeURIComponent(fileId);
+          }
+        },
+        async copyText(text) {
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(text);
+              return true;
+            }
+          } catch (e) {}
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        }
+      };
+
+      const UTILS = window.CWA_UTILS || DEFAULT_UTILS;
+      const DB = window.CWA_DB || null;
+      const IMG_FALLBACK = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23e2e8f0'/%3E%3Cg fill='none' stroke='%2394a3b8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='330' y='155' width='140' height='100' rx='14'/%3E%3Ccircle cx='370' cy='192' r='11' fill='%2394a3b8' stroke='none'/%3E%3Cpath d='M338 238l34-34 26 26 22-22 42 30'/%3E%3C/g%3E%3Ctext x='400' y='300' text-anchor='middle' font-family='sans-serif' font-size='22' font-weight='600' fill='%2364748b'%3EImage Unavailable%3C/text%3E%3C/svg%3E";
+      const { escapeHtml, sanitizeUrl, normalizeImageUrl, isImgbbUrl, isDirectImgbbUrl, resolveImgbbUrl, categoryLabel, formatNumber, timeAgo, buildFileShareUrl, copyText } = UTILS;
+
+      let allFilesMap = {};
+      let bannersList = [];
+      let notificationsList = [];
+      let fileFilter = "all";
+      let editingFileId = null;
+      let editingBannerId = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      /* Navigation */
+      function showPage(pageName) {
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        document.getElementById("page-" + pageName).classList.add("active");
+
+        document.querySelectorAll(".nav-btn, .m-nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.page === pageName);
+        });
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      document.querySelectorAll(".nav-btn, .m-nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => showPage(btn.dataset.page));
+      });
+
+      document.getElementById("viewAllFilesBtn").addEventListener("click", () => showPage("files"));
+
+      /* Preview helpers */
+      function bindImagePreview(inputId, boxId, imgId) {
+        const input = document.getElementById(inputId);
+        const box = document.getElementById(boxId);
+        const img = document.getElementById(imgId);
+        let statusEl = box.querySelector(".preview-status");
+        if (!statusEl) {
+          statusEl = document.createElement("div");
+          statusEl.className = "preview-status";
+          statusEl.style.cssText = "font-size:0.78rem;padding:6px 10px;color:#475569;background:#f8fafc;border-top:1px solid #e2e8f0;";
+          box.appendChild(statusEl);
+        }
+        img.referrerPolicy = "no-referrer";
+        let reqSeq = 0;
+
+        const update = async () => {
+          const seq = ++reqSeq;
+          const raw = input.value.trim();
+          if (!raw) {
+            img.src = "";
+            statusEl.textContent = "";
+            box.classList.remove("visible");
+            return;
+          }
+          if (!isImgbbUrl(raw)) {
+            img.src = IMG_FALLBACK;
+            statusEl.style.color = "#dc2626";
+            statusEl.textContent = "Only imgbb.com / ibb.co / i.ibb.co URLs are allowed.";
+            box.classList.add("visible");
+            return;
+          }
+          if (isDirectImgbbUrl(raw)) {
+            img.onerror = () => { img.onerror = null; img.src = IMG_FALLBACK; statusEl.style.color = "#dc2626"; statusEl.textContent = "Could not load image from this ImgBB link."; };
+            img.src = raw;
+            statusEl.style.color = "#059669";
+            statusEl.textContent = "Direct ImgBB image ready ✓";
+            box.classList.add("visible");
+            return;
+          }
+          // ibb.co viewer URL -> auto-resolve
+          img.src = IMG_FALLBACK;
+          statusEl.style.color = "#2563eb";
+          statusEl.textContent = "Resolving ImgBB direct link...";
+          box.classList.add("visible");
+          const direct = await resolveImgbbUrl(raw);
+          if (seq !== reqSeq) return;
+          if (direct) {
+            img.onerror = () => { img.onerror = null; img.src = IMG_FALLBACK; };
+            img.src = direct;
+            statusEl.style.color = "#059669";
+            statusEl.textContent = "Resolved: " + direct;
+          } else {
+            img.src = IMG_FALLBACK;
+            statusEl.style.color = "#b45309";
+            statusEl.textContent = "Could not auto-extract. Copy 'Direct link' (https://i.ibb.co/...) from ImgBB.";
+          }
+        };
+        input.addEventListener("input", update);
+        return update;
+      }
+
+      const updateFilePreview = bindImagePreview("fileImageUrl", "filePreviewBox", "filePreviewImg");
+      const updateBannerPreview = bindImagePreview("bannerImageUrl", "bannerPreviewBox", "bannerPreviewImg");
+      const updateNotifPreview = bindImagePreview("notifImageUrl", "notifPreviewBox", "notifPreviewImg");
+
+      /* Conditional toggle inputs */
+      const mediafireToggle = document.getElementById("mediafireToggle");
+      const mediafireLinkWrap = document.getElementById("mediafireLinkWrap");
+      const fileMediafireLink = document.getElementById("fileMediafireLink");
+
+      const demoToggle = document.getElementById("demoToggle");
+      const demoLinkWrap = document.getElementById("demoLinkWrap");
+      const fileDemoLink = document.getElementById("fileDemoLink");
+
+      function syncToggleFields() {
+        mediafireLinkWrap.classList.toggle("open", mediafireToggle.checked);
+        fileMediafireLink.required = mediafireToggle.checked;
+
+        demoLinkWrap.classList.toggle("open", demoToggle.checked);
+        fileDemoLink.required = demoToggle.checked;
+      }
+
+      mediafireToggle.addEventListener("change", syncToggleFields);
+      demoToggle.addEventListener("change", syncToggleFields);
+
+      /* File Modal */
+      const fileModal = document.getElementById("fileModal");
+      const fileForm = document.getElementById("fileForm");
+
+      function openFileModal(fileId = null) {
+        editingFileId = fileId;
+        fileForm.reset();
+
+        if (fileId && allFilesMap[fileId]) {
+          const f = allFilesMap[fileId];
+          document.getElementById("fileModalTitle").textContent = "Edit File";
+          document.getElementById("saveFileBtn").textContent = "Update File";
+          document.getElementById("fileTitle").value = f.title || "";
+          document.getElementById("fileDescription").value = f.description || "";
+          document.getElementById("fileCategory").value = f.category || "html";
+          document.getElementById("fileVisibility").value = f.visibility || "public";
+          document.getElementById("fileImageUrl").value = f.imageUrl || "";
+          document.getElementById("fileDownloadLink").value = f.downloadLink || "";
+          mediafireToggle.checked = Boolean(f.mediafireEnabled);
+          fileMediafireLink.value = f.mediafireLink || "";
+          demoToggle.checked = Boolean(f.demoEnabled);
+          fileDemoLink.value = f.demoLink || "";
+          document.getElementById("telegramToggle").checked = Boolean(f.telegramEnabled);
+        } else {
+          document.getElementById("fileModalTitle").textContent = "Add New File";
+          document.getElementById("saveFileBtn").textContent = "Add File";
+          document.getElementById("fileVisibility").value = "public";
+          mediafireToggle.checked = false;
+          demoToggle.checked = false;
+          document.getElementById("telegramToggle").checked = false;
+        }
+
+        syncToggleFields();
+        updateFilePreview();
+        fileModal.classList.add("open");
+      }
+
+      function closeFileModal() {
+        fileModal.classList.remove("open");
+        editingFileId = null;
+      }
+
+      document.getElementById("openAddFileBtn").addEventListener("click", () => openFileModal(null));
+      document.getElementById("dashAddFileBtn").addEventListener("click", () => {
+        showPage("files");
+        openFileModal(null);
+      });
+      document.getElementById("closeFileModalBtn").addEventListener("click", closeFileModal);
+      document.getElementById("cancelFileBtn").addEventListener("click", closeFileModal);
+      fileModal.addEventListener("click", (e) => {
+        if (e.target === fileModal) closeFileModal();
+      });
+
+      fileForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const rawFileImg = document.getElementById("fileImageUrl").value.trim();
+        if (!isImgbbUrl(rawFileImg)) {
+          showToast("Only ImgBB URLs (ibb.co / i.ibb.co) are allowed!");
+          return;
+        }
+        const saveBtn = document.getElementById("saveFileBtn");
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+        const resolvedFileImg = (await resolveImgbbUrl(rawFileImg)) || sanitizeUrl(rawFileImg);
+
+        const payload = {
+          title: document.getElementById("fileTitle").value.trim(),
+          description: document.getElementById("fileDescription").value.trim(),
+          category: document.getElementById("fileCategory").value,
+          visibility: document.getElementById("fileVisibility").value,
+          imageUrl: resolvedFileImg,
+          downloadLink: sanitizeUrl(document.getElementById("fileDownloadLink").value),
+          mediafireEnabled: mediafireToggle.checked,
+          mediafireLink: mediafireToggle.checked ? sanitizeUrl(fileMediafireLink.value) : "",
+          demoEnabled: demoToggle.checked,
+          demoLink: demoToggle.checked ? sanitizeUrl(fileDemoLink.value) : "",
+          telegramEnabled: document.getElementById("telegramToggle").checked,
+          updatedAt: Date.now()
+        };
+
+        try {
+          if (editingFileId) {
+            if (!DB) { showToast('Firebase not connected'); return; }
+          await DB.fileRef(editingFileId).update(payload);
+            showToast("File updated!");
+          } else {
+            payload.createdAt = Date.now();
+            payload.likes = 0;
+            payload.downloads = 0;
+            payload.clicks = 0;
+            if (!DB) { showToast('Firebase not connected'); return; }
+          await DB.filesRef().push(payload);
+            showToast("File added!");
+          }
+          closeFileModal();
+        } catch (err) {
+          console.error(err);
+          showToast("Error saving file");
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = editingFileId ? "Update File" : "Add File";
+        }
+      });
+
+      /* File Filter & Search */
+      document.querySelectorAll("#fileFilterRow .filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          fileFilter = pill.dataset.filter;
+          document.querySelectorAll("#fileFilterRow .filter-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          renderAdminFiles();
+        });
+      });
+
+      document.getElementById("adminFileSearch").addEventListener("input", renderAdminFiles);
+
+      function hydrateImgbbImages(root = document) {
+        root.querySelectorAll("img[data-ibb-src]").forEach(async (img) => {
+          const raw = img.getAttribute("data-ibb-src");
+          if (!raw || img.dataset.ibbResolved === "1") return;
+          img.dataset.ibbResolved = "1";
+          const direct = await resolveImgbbUrl(raw);
+          img.src = direct || IMG_FALLBACK;
+        });
+      }
+
+      /* Render Files */
+      function getFilesArray() {
+        return Object.entries(allFilesMap)
+          .map(([id, data]) => ({ id, ...data }))
+          .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+      }
+
+      function buildAdminFileRow(f) {
+        const img = normalizeImageUrl(f.imageUrl || f.image || f.img || "");
+        const vis = String(f.visibility || "public").toLowerCase();
+        return `
+          <div class="item-row">
+            ${img
+              ? `<img class="item-thumb" src="${isDirectImgbbUrl(img) ? escapeHtml(img) : IMG_FALLBACK}" ${!isDirectImgbbUrl(img) ? `data-ibb-src="${escapeHtml(img)}"` : ""} alt="${escapeHtml(f.title)}" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${IMG_FALLBACK}';" />`
+              : `<div class="item-thumb" style="display:flex;align-items:center;justify-content:center;color:#64748b;font-size:0.75rem;font-weight:700;">No Image</div>`
+            }
+            <div class="item-content">
+              <div class="item-title">${escapeHtml(f.title || "Untitled")}</div>
+              <div class="item-badges">
+                <span class="badge badge-cat">${escapeHtml(categoryLabel(f.category))}</span>
+                <span class="badge ${vis === "unlisted" ? "badge-unlisted" : "badge-public"}">${vis === "unlisted" ? "Unlisted" : "Public"}</span>
+              </div>
+              <div class="item-stats">
+                <span>Downloads: <strong>${formatNumber(f.downloads)}</strong></span>
+                <span>Likes: <strong>${formatNumber(f.likes)}</strong></span>
+                <span>Clicks: <strong>${formatNumber(f.clicks)}</strong></span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-secondary btn-sm" data-copy="${escapeHtml(f.id)}">Copy Link</button>
+              <button type="button" class="btn btn-edit btn-sm" data-edit="${escapeHtml(f.id)}">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" data-delete="${escapeHtml(f.id)}">Delete</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindAdminFileActions(container) {
+        container.querySelectorAll("[data-copy]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const url = buildFileShareUrl(btn.dataset.copy);
+            const ok = await copyText(url);
+            showToast(ok ? "Direct file link copied!" : "Copy failed");
+          });
+        });
+
+        container.querySelectorAll("[data-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => openFileModal(btn.dataset.edit));
+        });
+
+        container.querySelectorAll("[data-delete]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.delete;
+            const title = (allFilesMap[id] && allFilesMap[id].title) || "this file";
+            if (!confirm(`Delete "${title}" permanently?`)) return;
+            try {
+              if (!DB) { showToast('Firebase not connected'); return; }
+          await DB.fileRef(id).remove();
+              showToast("File deleted");
+            } catch (err) {
+              console.error(err);
+              showToast("Error deleting file");
+            }
+          });
+        });
+      }
+
+      function renderDashboard() {
+        const files = getFilesArray();
+        let totalDownloads = 0;
+        let totalLikes = 0;
+        let totalClicks = 0;
+        let publicCount = 0;
+        let unlistedCount = 0;
+
+        files.forEach((f) => {
+          totalDownloads += Number(f.downloads) || 0;
+          totalLikes += Number(f.likes) || 0;
+          totalClicks += Number(f.clicks) || 0;
+          if (String(f.visibility || "public").toLowerCase() === "unlisted") {
+            unlistedCount++;
+          } else {
+            publicCount++;
+          }
+        });
+
+        document.getElementById("statTotalFiles").textContent = formatNumber(files.length);
+        document.getElementById("statFilesSplit").textContent = `${publicCount} Public · ${unlistedCount} Unlisted`;
+        document.getElementById("statTotalDownloads").textContent = formatNumber(totalDownloads);
+        document.getElementById("statTotalLikes").textContent = formatNumber(totalLikes);
+        document.getElementById("statTotalClicks").textContent = formatNumber(totalClicks);
+        document.getElementById("statTotalBanners").textContent = formatNumber(bannersList.length);
+
+        const recentEl = document.getElementById("recentFilesList");
+        const recent = files.slice(0, 5);
+        if (!recent.length) {
+          recentEl.innerHTML = `<div class="empty-state">No files added yet. Click "+ Add File" to upload your first item.</div>`;
+          return;
+        }
+        recentEl.innerHTML = recent.map(buildAdminFileRow).join("");
+        bindAdminFileActions(recentEl);
+        hydrateImgbbImages(recentEl);
+      }
+
+      function renderAdminFiles() {
+        const listEl = document.getElementById("adminFilesList");
+        const query = document.getElementById("adminFileSearch").value.trim().toLowerCase();
+
+        const filtered = getFilesArray().filter((f) => {
+          const vis = String(f.visibility || "public").toLowerCase();
+          if (fileFilter !== "all" && vis !== fileFilter) return false;
+          if (!query) return true;
+          return `${f.title || ""} ${f.description || ""} ${f.category || ""}`.toLowerCase().includes(query);
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="empty-state">No matching files found.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(buildAdminFileRow).join("");
+        bindAdminFileActions(listEl);
+        hydrateImgbbImages(listEl);
+      }
+
+      /* Banners */
+      const bannerForm = document.getElementById("bannerForm");
+      const bannerFormTitle = document.getElementById("bannerFormTitle");
+      const bannerSubmitBtn = document.getElementById("bannerSubmitBtn");
+      const cancelBannerEditBtn = document.getElementById("cancelBannerEditBtn");
+
+      function resetBannerForm() {
+        editingBannerId = null;
+        bannerForm.reset();
+        bannerFormTitle.textContent = "Add New Banner";
+        bannerSubmitBtn.textContent = "Add Banner";
+        cancelBannerEditBtn.style.display = "none";
+        updateBannerPreview();
+      }
+
+      cancelBannerEditBtn.addEventListener("click", resetBannerForm);
+
+      bannerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const rawBannerImg = document.getElementById("bannerImageUrl").value.trim();
+        if (!isImgbbUrl(rawBannerImg)) {
+          showToast("Only ImgBB URLs (ibb.co / i.ibb.co) are allowed!");
+          return;
+        }
+        bannerSubmitBtn.disabled = true;
+        bannerSubmitBtn.textContent = "Saving...";
+        const resolvedBannerImg = (await resolveImgbbUrl(rawBannerImg)) || sanitizeUrl(rawBannerImg);
+
+        const payload = {
+          imageUrl: resolvedBannerImg,
+          redirectLink: sanitizeUrl(document.getElementById("bannerRedirectLink").value),
+          updatedAt: Date.now()
+        };
+
+        try {
+          if (editingBannerId) {
+            if (!DB) { showToast('Firebase not connected'); return; }
+          await DB.bannerRef(editingBannerId).update(payload);
+            showToast("Banner updated!");
+          } else {
+            payload.createdAt = Date.now();
+            if (!DB) { showToast('Firebase not connected'); return; }
+          await DB.bannersRef().push(payload);
+            showToast("Banner added!");
+          }
+          resetBannerForm();
+        } catch (err) {
+          console.error(err);
+          showToast("Error saving banner");
+        } finally {
+          bannerSubmitBtn.disabled = false;
+          bannerSubmitBtn.textContent = editingBannerId ? "Update Banner" : "Add Banner";
+        }
+      });
+
+      function renderAdminBanners() {
+        const listEl = document.getElementById("adminBannersList");
+        if (!bannersList.length) {
+          listEl.innerHTML = `<div class="empty-state">No banners added yet.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = bannersList.map((b) => `
+          <div class="banner-row">
+            <img src="${isDirectImgbbUrl(normalizeImageUrl(b.imageUrl || b.image || b.img || "")) ? escapeHtml(normalizeImageUrl(b.imageUrl || b.image || b.img || "")) : IMG_FALLBACK}" ${!isDirectImgbbUrl(normalizeImageUrl(b.imageUrl || b.image || b.img || "")) ? `data-ibb-src="${escapeHtml(normalizeImageUrl(b.imageUrl || b.image || b.img || ""))}"` : ""} alt="Banner" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${IMG_FALLBACK}';" />
+            <div class="banner-row-foot">
+              <a class="banner-url" href="${escapeHtml(sanitizeUrl(b.redirectLink))}" target="_blank" rel="noopener noreferrer">${escapeHtml(b.redirectLink)}</a>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-edit btn-sm" data-bedit="${escapeHtml(b.id)}">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bdel="${escapeHtml(b.id)}">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        hydrateImgbbImages(listEl);
+        listEl.querySelectorAll("[data-bedit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const b = bannersList.find((item) => item.id === btn.dataset.bedit);
+            if (!b) return;
+            editingBannerId = b.id;
+            document.getElementById("bannerImageUrl").value = b.imageUrl || "";
+            document.getElementById("bannerRedirectLink").value = b.redirectLink || "";
+            bannerFormTitle.textContent = "Edit Banner";
+            bannerSubmitBtn.textContent = "Update Banner";
+            cancelBannerEditBtn.style.display = "inline-flex";
+            updateBannerPreview();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+
+        listEl.querySelectorAll("[data-bdel]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("Delete this banner?")) return;
+            try {
+              if (!DB) { showToast('Firebase not connected'); return; }
+          await DB.bannerRef(btn.dataset.bdel).remove();
+              showToast("Banner deleted");
+            } catch (err) {
+              console.error(err);
+              showToast("Error deleting banner");
+            }
+          });
+        });
+      }
+
+      /* Notifications */
+      const notifForm = document.getElementById("notifForm");
+      notifForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const rawNotifImg = document.getElementById("notifImageUrl").value.trim();
+        if (rawNotifImg && !isImgbbUrl(rawNotifImg)) {
+          showToast("Only ImgBB URLs (ibb.co / i.ibb.co) are allowed!");
+          return;
+        }
+        const btn = document.getElementById("notifSubmitBtn");
+        btn.disabled = true;
+        const resolvedNotifImg = rawNotifImg ? ((await resolveImgbbUrl(rawNotifImg)) || sanitizeUrl(rawNotifImg)) : "";
+
+        const payload = {
+          title: document.getElementById("notifTitle").value.trim(),
+          notice: document.getElementById("notifNotice").value.trim(),
+          imageUrl: resolvedNotifImg,
+          buttonLink: sanitizeUrl(document.getElementById("notifButtonLink").value),
+          createdAt: Date.now()
+        };
+
+        try {
+          if (!DB) { showToast('Firebase not connected'); return; }
+          await DB.notificationsRef().push(payload);
+          notifForm.reset();
+          updateNotifPreview();
+          showToast("Notification sent!");
+        } catch (err) {
+          console.error(err);
+          showToast("Error sending notification");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      function renderAdminNotifications() {
+        const listEl = document.getElementById("adminNotifsList");
+        if (!notificationsList.length) {
+          listEl.innerHTML = `<div class="empty-state">No notifications sent yet.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = notificationsList.map((n) => {
+          const img = normalizeImageUrl(n.imageUrl || n.image || n.img || "");
+          const link = sanitizeUrl(n.buttonLink);
+          return `
+            <div class="item-row">
+              ${img ? `<img class="item-thumb" src="${isDirectImgbbUrl(img) ? escapeHtml(img) : IMG_FALLBACK}" ${!isDirectImgbbUrl(img) ? `data-ibb-src="${escapeHtml(img)}"` : ""} alt="${escapeHtml(n.title)}" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${IMG_FALLBACK}';" />` : ""}
+              <div class="item-content">
+                <div class="item-title">${escapeHtml(n.title || "Notice")}</div>
+                <p style="font-size:0.84rem; color:#475569; margin-bottom:4px;">${escapeHtml(n.notice || "")}</p>
+                <div class="item-stats">
+                  <span>${escapeHtml(timeAgo(n.createdAt))}</span>
+                  ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;">Button Link &#8599;</a>` : ""}
+                </div>
+              </div>
+              <div class="item-actions">
+                <button type="button" class="btn btn-danger btn-sm" data-ndel="${escapeHtml(n.id)}">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        hydrateImgbbImages(listEl);
+        listEl.querySelectorAll("[data-ndel]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("Delete this notification?")) return;
+            try {
+              if (!DB) { showToast('Firebase not connected'); return; }
+          await DB.notificationRef(btn.dataset.ndel).remove();
+              showToast("Notification deleted");
+            } catch (err) {
+              console.error(err);
+              showToast("Error deleting notification");
+            }
+          });
+        });
+      }
+
+      /* Realtime Listeners */
+      if (!DB) {
+        renderDashboard();
+        renderAdminFiles();
+        renderAdminBanners();
+        renderAdminNotifications();
+        showToast("Firebase SDK failed to load — check internet connection");
+      } else {
+        DB.filesRef().on("value", (snapshot) => {
+          allFilesMap = snapshot.val() || {};
+          renderDashboard();
+          renderAdminFiles();
+        }, (err) => {
+          console.error(err);
+          showToast("Firebase read error — check Database Rules");
+        });
+
+        DB.bannersRef().on("value", (snapshot) => {
+          const raw = snapshot.val();
+          if (!raw) {
+            bannersList = [];
+          } else if (Array.isArray(raw)) {
+            bannersList = raw
+              .map((data, i) => (data ? { id: String(i), ...data } : null))
+              .filter(Boolean)
+              .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+          } else {
+            bannersList = Object.entries(raw)
+              .filter(([, data]) => data && typeof data === "object")
+              .map(([id, data]) => ({ id, ...data }))
+              .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+          }
+          renderDashboard();
+          renderAdminBanners();
+        }, (err) => console.error("Banners error:", err));
+
+        DB.notificationsRef().on("value", (snapshot) => {
+          const raw = snapshot.val() || {};
+          notificationsList = Object.entries(raw)
+            .filter(([, data]) => data && typeof data === "object")
+            .map(([id, data]) => ({ id, ...data }))
+            .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+          renderAdminNotifications();
+        }, (err) => console.error("Notifications error:", err));
+      }
+    })();
+  </script>
+</body>
+</html>
